@@ -25,7 +25,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .top h1{font-size:24px}.top small{opacity:.85;font-size:14px}
 .home{background:none;border:1px solid rgba(255,255,255,.6);border-radius:10px;padding:8px 14px;color:#fff;min-height:44px}
 </style>
-<header class="top"><div class="wrap"><div><h1>Тренажёр</h1><small>Кремль и Оружейная палата · тесты 2026</small></div><button class="home" id="homeBtn" hidden>Меню</button></div></header>
+<header class="top"><div class="wrap"><div><h1>Тренажёр</h1><small>Кремль и Оружейная палата · тесты 2026 · v3.3</small></div><button class="home" id="homeBtn" hidden>Меню</button></div></header>
 
 <style>
 .panel{margin-top:20px}
@@ -85,7 +85,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .fb{margin-top:14px;font-weight:700;min-height:26px}
 .ex{margin-top:8px;padding:12px 14px;border-radius:10px;background:var(--bg);border-left:4px solid var(--gold);font-size:16px;line-height:1.45}
 .ex[hidden]{display:none}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
-.nav{display:flex;gap:10px;margin-top:14px}
+.nav{display:flex;gap:10px;margin-top:14px;position:sticky;bottom:0;z-index:5;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 75%,transparent)}.nav[hidden]{display:none}
 .nav button{flex:1;border-radius:12px;padding:14px;min-height:52px;font-weight:700}
 .next{background:var(--red);color:#fff;border:0}.next:disabled{opacity:.35}
 </style>
@@ -99,7 +99,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     <div class="fb" id="fb" aria-live="polite"></div>
     <div class="ex" id="ex" hidden></div>
   </div>
-  <div class="nav"><button class="next" id="nextBtn" disabled>Дальше</button></div>
+  <div class="nav" id="navBar" hidden><button class="next" id="nextBtn" disabled>Дальше</button></div>
   <div style="text-align:center;margin-top:28px"><button class="linkbtn" id="skipBtn">Пропустить вопрос</button></div>
 </section>
 
@@ -167,7 +167,7 @@ function show(){
   $('tag').textContent=`${secName[x.s]} · № ${x.n}`+(x.rep?' · повтор':'');
   $('qtext').textContent=x.q;
   $('opts').innerHTML=x.ord.map((j,k)=>`<button class="opt" data-j="${j}"><span class="k">${'АБВГ'[k]}</span><span>${esc(x.o[j])}</span></button>`).join('');
-  $('fb').textContent='';$('fb').className='fb';$('ex').hidden=true;$('nextBtn').disabled=true;$('skipBtn').hidden=false;
+  $('fb').textContent='';$('fb').className='fb';$('ex').hidden=true;$('nextBtn').disabled=true;$('navBar').hidden=true;$('skipBtn').hidden=false;
   $('nextBtn').textContent=i===Q.length-1?'Результат':'Дальше';
 }
 $('opts').addEventListener('click',e=>{
@@ -179,7 +179,7 @@ $('opts').addEventListener('click',e=>{
   if(ok){score++;store.right[id(x)]=1;if(store.wrong[id(x)]&&--store.wrong[id(x)]<=0)delete store.wrong[id(x)]}else{store.wrong[id(x)]=2;delete store.right[id(x)];if(!x.rep&&sel.mode!=='order'&&Q.filter(q=>q.rep).length<10)Q.splice(Math.min(i+4,Q.length),0,{...x,rep:true,ord:shuf(x.o.map((_,j)=>j))})}
   save();log.push({x,j,ok});
   $('fb').textContent=ok?'Верно!':'Неверно. Правильный ответ: '+x.o[x.c];{const why=!ok&&x.w&&x.w[j]?esc(x.w[j]):'';const ex=x.e?esc(x.e):'';if(why||ex){$('ex').innerHTML=(why?`<div style="margin-bottom:8px">${why}</div>`:'')+ex;$('ex').hidden=false}}$('fb').className='fb '+(ok?'ok':'bad');
-  $('score').textContent=`Верно: ${score}`;$('nextBtn').disabled=false;$('skipBtn').hidden=true;if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('nextBtn').focus({preventScroll:true});
+  $('score').textContent=`Верно: ${score}`;$('nextBtn').disabled=false;$('navBar').hidden=false;$('skipBtn').hidden=true;if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('nextBtn').focus({preventScroll:true});
 });
 const next=()=>{i++;i<Q.length?show():finish()};
 $('nextBtn').onclick=()=>{if(!answered||Date.now()-tAns<400)return;next()};
